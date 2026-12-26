@@ -1,0 +1,44 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"
+  url = env("DATABASE_URL") }
+enum PayStatus { PENDING PAID CANCELLED }
+enum Moderation { PENDING APPROVED REJECTED HIDDEN }
+model Payment {
+  id        String    @id @default(cuid())
+  orderNo   String    @unique
+  sessionId   String?   @unique
+  amount    Int
+  currency  String
+  status    PayStatus @default(PENDING)
+  test      Boolean
+  ipHash    String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  paidAt    DateTime?
+  message   Message?
+  events    PaymentEvent[]
+}
+model Message {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  content     String     @db.VarChar(180)
+  moderation  Moderation @default(PENDING)
+  reports     Int        @default(0)
+  paymentId   String     @unique
+  payment     Payment    @relation(fields: [paymentId], references: [id])
+  createdAt   DateTime   @default(now())
+  publishedAt DateTime?
+}
+model PaymentEvent {
+  id        String   @id @default(cuid())
+  paymentId String
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+  status    String
+  createdAt DateTime @default(now())
+}
+model Event {
+  name  String
+  day   String
+  count Int    @default(0)
+  @@id([name, day])
+}

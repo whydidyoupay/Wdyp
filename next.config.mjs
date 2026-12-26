@@ -1,0 +1,2 @@
+const h = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin", "Strict-Transport-Security": "max-age=63072000", "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" };
+export default { headers: async () => [{ source: "/(.*)", headers: Object.entries(h).map(([key, value]) => ({ key, value })) }] };
